@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" preserveAspectRatio="xMidYMid slice">
+  <defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <radialGradient id="g" cx=".25" cy=".2" r="1"><stop offset="0" stop-color="#5E6E78"/><stop offset=".55" stop-color="#2C3B45"/><stop offset="1" stop-color="#0F1418"/></radialGradient></defs>
+  <rect width="1200" height="1500" fill="url(#g)"/>
+  <g filter="url(#b)"><path d="M380 1500 C420 1000 560 700 900 520 C1040 450 1200 470 1200 470 L1200 1500 Z" fill="#0B0D0F"/>
+  <path d="M620 560 C700 380 860 300 1020 330 C900 420 820 520 760 640 Z" fill="#161A1D"/></g>
+</svg>

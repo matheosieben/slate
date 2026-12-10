@@ -1,0 +1,20 @@
+.DS_Store
+.env*
+/.screenshots/
+/assets/
+/boards/
+/brands/
+/clipboard/
+dist/
+/exports/
+/inspiration/
+node_modules/
+/.trash/
+# Private / machine-specific (kept locally, never published)
+CLAUDE.local.md
+AGENTS.override.md
+/docs/HANDOFF.md
+/PLAN.md
+/Slate.app/
+*.webloc
+/.codex/

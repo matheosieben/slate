@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 12 188 100" fill="currentColor" fill-rule="evenodd">
+  <!-- Falcon gliding, seen from below: pointed swept wings, narrow tail. Cut-outs mark the primaries and the head. -->
+  <path d="M100 14 C105 14 108 18 108 24 C108 29 110 33 114 37 C136 39 164 48 192 74 C168 66 142 62 118 64
+           C114 68 110 72 108 78 L111 104 C107 108 103 110 100 110 C97 110 93 108 89 104 L92 78
+           C90 72 86 68 82 64 C58 62 32 66 8 74 C36 48 64 39 86 37 C90 33 92 29 92 24 C92 18 95 14 100 14 Z
+           M150 56 C162 59 174 64 184 70 C172 66 161 62 149 59 Z
+           M136 53 C150 56 163 61 174 67 C162 63 149 59 135 56 Z
+           M50 56 C38 59 26 64 16 70 C28 66 39 62 51 59 Z
+           M64 53 C50 56 37 61 26 67 C38 63 51 59 65 56 Z
+           M96 22 a1.6 1.6 0 1 0 0.01 0 Z M104 22 a1.6 1.6 0 1 0 0.01 0 Z
+           M95 88 h10 v1.4 h-10 Z M95.5 95 h9 v1.4 h-9 Z"/>
+</svg>

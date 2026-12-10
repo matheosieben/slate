@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="828" viewBox="98 98 828 828">
+<defs>
+  <clipPath id="tc"><path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z"/></clipPath>
+  <linearGradient id="base" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#F3F7F9"/><stop offset=".55" stop-color="#E6EDF1"/><stop offset="1" stop-color="#D9E2E8"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0" stop-color="#4A8CF0"/><stop offset=".45" stop-color="#8FD8EE" stop-opacity=".7"/><stop offset="1" stop-color="#8FD8EE" stop-opacity="0"/></linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".18" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>
+  <!-- Gloss (macOS icon sheen): bright top fading out, a soft specular dome at the top edge, a faint bounce light at the bottom. -->
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="spec" cx=".5" cy="0" r=".75" fx=".42" fy="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lowlight" x1="0" y1="0" x2="0" y2="1"><stop offset=".75" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="48" height="48" x="246" y="730"><circle cx="24" cy="24" r="3.5" fill="rgba(30,60,90,.10)"/></pattern>
+  <filter id="drop" x="-25%" y="-20%" width="150%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0B1A2E" flood-opacity="0.2"/></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="edgeblur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="22"/></filter>
+  <!-- Corner frost: a large blurred blue bloom coming in from the left / top-left. -->
+  <radialGradient id="corner"><stop offset="0" stop-color="#4A8CF0"/><stop offset=".55" stop-color="#4A8CF0" stop-opacity=".55"/><stop offset="1" stop-color="#8FD8EE" stop-opacity="0"/></radialGradient>
+  <filter id="cornerblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="dotblur"><feGaussianBlur stdDeviation="1.6"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0.42 -0.15"/></filter>
+  <linearGradient id="fg" gradientUnits="userSpaceOnUse" x1="0" y1="384" x2="0" y2="794"><stop offset="0" stop-color="#4FA0FF"/><stop offset="1" stop-color="#1A56C8"/></linearGradient>
+  <linearGradient id="cg" x1=".1" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#4FA0FF"/><stop offset="1" stop-color="#1A56C8"/></linearGradient>
+  <!-- Glass edge: specular light from the top left on the motif's own (blurred) alpha. -->
+  <filter id="glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/>
+    <feSpecularLighting in="b" surfaceScale="3" specularConstant=".8" specularExponent="30" lighting-color="#fff" result="s">
+      <feDistantLight azimuth="225" elevation="52"/>
+    </feSpecularLighting>
+    <feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+    <feComposite in="SourceGraphic" in2="si" operator="arithmetic" k1="0" k2="1" k3=".35" k4="0"/>
+  </filter>
+  <!-- Lift: a soft blue shadow under the motif (shadow only). -->
+  <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="6" result="o"/>
+    <feFlood flood-color="#1A56C8" flood-opacity=".38"/><feComposite in2="o" operator="in"/>
+  </filter>
+</defs>
+<path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="url(#base)"/>
+<g clip-path="url(#tc)">
+  
+  <g filter="url(#haze)" opacity="0.45">
+    <rect x="270" y="424" width="330" height="330" rx="10" fill="none" stroke="#2A7DE8" stroke-width="35.2"/>
+    <g fill="#E6EDF1" stroke="#2A7DE8" stroke-width="28.160000000000004"><rect x="244" y="398" width="52" height="52" rx="10.4"/><rect x="574" y="398" width="52" height="52" rx="10.4"/><rect x="244" y="728" width="52" height="52" rx="10.4"/><rect x="574" y="728" width="52" height="52" rx="10.4"/></g>
+    <g transform="translate(561.7 385.7) scale(10.5)">
+      
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="#2A7DE8" stroke="#2A7DE8" stroke-width="1.5238095238095237" stroke-linejoin="round"/>
+    </g></g>
+  <g filter="url(#soft)" opacity=".4">
+    <rect x="270" y="424" width="330" height="330" rx="10" fill="none" stroke="#1A56C8" stroke-width="35.2"/>
+    <g fill="#E6EDF1" stroke="#1A56C8" stroke-width="28.160000000000004"><rect x="244" y="398" width="52" height="52" rx="10.4"/><rect x="574" y="398" width="52" height="52" rx="10.4"/><rect x="244" y="728" width="52" height="52" rx="10.4"/><rect x="574" y="728" width="52" height="52" rx="10.4"/></g>
+    <g transform="translate(561.7 385.7) scale(10.5)">
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="none" stroke="#E6EDF1" stroke-width="4.190476190476191" stroke-linejoin="round"/>
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="#1A56C8" stroke="#1A56C8" stroke-width="1.5238095238095237" stroke-linejoin="round"/>
+    </g></g>
+  <path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="none" stroke="url(#edge)" stroke-width="70" opacity="0.9" filter="url(#edgeblur)"/>
+  <g filter="url(#cornerblur)" opacity="0.65">
+    <ellipse cx="110" cy="300" rx="250" ry="420" transform="rotate(28 110 300)" fill="url(#corner)"/>
+    <ellipse cx="240" cy="110" rx="300" ry="150" transform="rotate(-12 240 110)" fill="url(#corner)" opacity=".9"/>
+  </g>
+  <path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="url(#shade)"/>
+  <path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="url(#gloss)"/>
+  <ellipse cx="512" cy="100" rx="470" ry="300" fill="url(#spec)" opacity=".55"/>
+  <path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="url(#lowlight)"/>
+  <g filter="url(#lift)">
+    <rect x="270" y="424" width="330" height="330" rx="12" fill="none" stroke="#000" stroke-width="30.799999999999997"/>
+    <g fill="#000" stroke="#000" stroke-width="21.559999999999995"><rect x="244" y="398" width="52" height="52" rx="10.4"/><rect x="574" y="398" width="52" height="52" rx="10.4"/><rect x="244" y="728" width="52" height="52" rx="10.4"/><rect x="574" y="728" width="52" height="52" rx="10.4"/></g>
+    <g transform="translate(561.7 385.7) scale(10.5)">
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="#000" stroke="#000" stroke-width="3.8095238095238093" stroke-linejoin="round"/>
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="#000" stroke="#000" stroke-width="0.5714285714285714" stroke-linejoin="round"/>
+    </g></g><g filter="url(#glass)">
+    <rect x="270" y="424" width="330" height="330" rx="12" fill="none" stroke="url(#fg)" stroke-width="30.799999999999997"/>
+    <g fill="#FAFCFF" stroke="url(#fg)" stroke-width="21.559999999999995"><rect x="244" y="398" width="52" height="52" rx="10.4"/><rect x="574" y="398" width="52" height="52" rx="10.4"/><rect x="244" y="728" width="52" height="52" rx="10.4"/><rect x="574" y="728" width="52" height="52" rx="10.4"/></g>
+    <g transform="translate(561.7 385.7) scale(10.5)">
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="#FAFCFF" stroke="#FAFCFF" stroke-width="3.8095238095238093" stroke-linejoin="round"/>
+      <path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.07z" fill="url(#cg)" stroke="url(#cg)" stroke-width="0.5714285714285714" stroke-linejoin="round"/>
+    </g></g>
+  
+  <path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="none" stroke="url(#rim)" stroke-width="14"/>
+</g>
+<path d="M396 100L628 100c103.61 0.00 155.41 0.00 194.99 20.16a185 185 0 0 1 80.85 80.85c20.16 39.57 20.16 91.38 20.16 194.99L924 628c0.00 103.61 0.00 155.41 -20.16 194.99a185 185 0 0 1 -80.85 80.85c-39.57 20.16 -91.38 20.16 -194.99 20.16L396 924c-103.61 0.00 -155.41 0.00 -194.99 -20.16a185 185 0 0 1 -80.85 -80.85c-20.16 -39.57 -20.16 -91.38 -20.16 -194.99L100 396c0.00 -103.61 0.00 -155.41 20.16 -194.99a185 185 0 0 1 80.85 -80.85c39.57 -20.16 91.38 -20.16 194.99 -20.16Z" fill="none" stroke="#0B1A2E" stroke-opacity=".10" stroke-width="2"/>
+</svg>

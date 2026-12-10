@@ -1,0 +1,133 @@
+{
+  "version": 2,
+  "title": "Gestochen und bewegt",
+  "purpose": ["marke", "website"],
+  "motif": "Falke als Wappentier",
+  "year": 2026,
+  "whole": true,
+  "references": [
+    { "id": "ref-1", "src": "dummy-pin.svg", "note": "DARC Poster" },
+    { "id": "ref-2", "src": "dummy-kv-2.svg", "note": "MAD Ovale" }
+  ],
+  "dna": {
+    "attitude": {
+      "traits": ["ruhig", "souverän", "präzise"],
+      "text": "Eine Marke, die nicht laut werden muss. Sie zeigt Bewegung, ohne hektisch zu sein, und Handwerk, ohne altmodisch zu wirken: ein dunkles, bewegtes Bild, darüber ein klar gesetzter Name und ein fein gestochenes Zeichen. Für Führungskräfte, die KI verstehen wollen, bevor sie entscheiden."
+    },
+    "imagery": {
+      "rules": [
+        "Bewegungsunschärfe am Motiv, Kopf und Auge bleiben scharf.",
+        "Eng angeschnitten: das Tier füllt das Bild, der Horizont liegt tief.",
+        "Gedämpftes Licht – Dämmerung, Nebel oder Studio, nie Mittagssonne.",
+        "Tiefe Schatten, Lichter cremig statt reinweiß.",
+        "Leichtes Filmkorn statt glatter Digitaloptik.",
+        "Kein Text, keine Logos im Bild; eine ruhige Fläche für das Lockup."
+      ],
+      "light": "Dämmerung, weiches Seitenlicht",
+      "grade": "warm, entsättigt, Schwarz leicht braun",
+      "motion": "Mitzieher, lange Belichtung",
+      "crop": "eng, Motiv angeschnitten",
+      "grain": "fein"
+    },
+    "mark": {
+      "construction": "Wortmarke aus einer klassizistischen Antiqua in Versalien mit offener Laufweite. Bildzeichen als fein gestochene Figur – Schraffur statt Fläche. Monogramm gestapelt und versetzt in einem hochkant-ovalen Rahmen, Strich ≈ 1/60 der Ovalhöhe.",
+      "rules": [
+        "Wortmarke nur in Versalien, Laufweite +12 %",
+        "Ovalrahmen 1 : 1,3, eine Strichstärke",
+        "Bildzeichen nie unter 24 px",
+        "Zeichen immer einfarbig"
+      ]
+    },
+    "type": [
+      { "role": "display", "family": "serif", "weight": 400, "size": 96, "line": 1.0, "tracking": 0.04, "case": "upper", "from": "Klassizistische Antiqua (DARC)", "use": "Wortmarke, Titel" },
+      { "role": "h1", "family": "serif", "weight": 400, "size": 48, "line": 1.06, "tracking": -0.01, "use": "Überschriften" },
+      { "role": "h2", "family": "sans", "weight": 500, "size": 24, "line": 1.25, "tracking": -0.01 },
+      { "role": "body", "family": "sans", "weight": 400, "size": 16, "line": 1.5, "tracking": 0 },
+      { "role": "label", "family": "sans", "weight": 600, "size": 12, "line": 1.3, "tracking": 0.06, "case": "upper", "from": "Grotesk-Versalien der Captions (DARC)", "use": "Captions, Labels" },
+      { "role": "caption", "family": "mono", "weight": 400, "size": 11, "line": 1.4, "tracking": 0.01 }
+    ],
+    "colors": [
+      { "name": "Elfenbein", "hex": "#EEE7DB", "role": "ground", "share": 0.5, "note": "Lichter der Fotos" },
+      { "name": "Rauch", "hex": "#16130F", "role": "ink", "share": 0.33 },
+      { "name": "Sattel", "hex": "#7A5638", "role": "support", "share": 0.1 },
+      { "name": "Nachtblau", "hex": "#2C3B45", "role": "support", "share": 0.05 },
+      { "name": "Glut", "hex": "#C8502A", "role": "accent", "share": 0.02, "note": "eine Zeile pro Fläche" }
+    ],
+    "composition": [
+      "Wortmarke zentriert auf vollflächigem Foto.",
+      "Bildzeichen klein zwischen zwei Versal-Captions links und rechts.",
+      "Akzentfarbe nur für eine Zeile am unteren Rand."
+    ],
+    "elements": [
+      { "kind": "oval", "name": "Ovalrahmen", "note": "Für Monogramm und Bildzeichen, nie für Text." },
+      { "kind": "line", "name": "Feine Linien", "note": "1 px, Monogramm als Trenner." },
+      { "kind": "seal", "name": "Siegel", "note": "Umlaufschrift in Versalien." },
+      { "kind": "pattern", "name": "Muster", "note": "Bildzeichen im Raster, jedes zweite zurückgenommen." }
+    ],
+    "rules": [
+      "Ein Bild, ein Name, ein Zeichen – mehr nicht.",
+      "Captions links und rechts in Versalien.",
+      "Akzent nur einmal pro Fläche."
+    ],
+    "avoid": "Verläufe, Glanz, mehrere Akzentfarben, Text im Foto, fette Serifen.",
+    "evidence": { "imagery.rules.0": ["ref-1"], "mark.construction": ["ref-1", "ref-2"], "composition.0": ["ref-1"] }
+  },
+  "transfer": [
+    { "from": "Reiter und Pferd", "to": "Falke", "note": "Motiv aus dem Auftrag" },
+    { "from": "DARC", "to": "ADA BRANDT" },
+    { "from": "MAD", "to": "AB" },
+    { "from": "Production audiovisuelle", "to": "KI-Beratung" },
+    { "from": "Agence d'influence", "to": "{{Für Führungskräfte}}" },
+    { "from": "Reiter mit Fahne (Emblem)", "to": "Falke im Gleitflug" }
+  ],
+  "content": {
+    "name": "Ada Brandt",
+    "initials": "AB",
+    "offer": "KI-Beratung",
+    "role": "{{KI-Beratung für Führungskräfte}}",
+    "audience": "{{Geschäftsführung im Mittelstand}}",
+    "tagline": "{{KI verstehen, bevor man entscheidet.}}",
+    "claims": ["{{Klarheit vor Komplexität.}}"],
+    "services": [
+      { "title": "{{Orientierung}}", "text": "{{Was KI für Ihr Geschäft bedeutet – in einem Tag.}}" },
+      { "title": "{{Pilot}}", "text": "{{Ein Anwendungsfall, messbar in sechs Wochen.}}" },
+      { "title": "{{Begleitung}}", "text": "{{Entscheidungen mit dem Führungsteam vorbereiten.}}" }
+    ],
+    "contact": { "web": "{{ada-brandt.de}}" },
+    "placeholder": ["contact"]
+  },
+  "marks": {
+    "wordmark": "marks/wordmark.svg",
+    "monogram": "marks/monogram.svg",
+    "symbol": "marks/symbol.svg",
+    "lockups": {},
+    "minPx": 24,
+    "minMm": 12,
+    "chosen": "Variante 2: Falke im Gleitflug von unten – bleibt auch klein lesbar."
+  },
+  "imagery": {
+    "pins": [
+      { "src": "dummy-pin.svg", "why": "Warmes Dämmerlicht, Tier angeschnitten." },
+      { "src": "dummy-kv-2.svg", "why": "Tiefe Schatten, kühler Himmel." },
+      { "src": "dummy-kv-1.svg", "why": "Bewegung, Kopf ruhig." },
+      { "src": "dummy-pin.svg", "why": "Cremige Lichter." },
+      { "src": "dummy-kv-2.svg", "why": "Silhouette vor Abendhimmel." },
+      { "src": "dummy-kv-1.svg", "why": "Korn und Brauntöne." }
+    ],
+    "generated": [
+      { "src": "dummy-kv-1.svg", "prompt": "Falke im Abflug vom Handschuh, Bewegungsunschärfe, Kopf scharf, warmes Dämmerlicht, kein Text." },
+      { "src": "dummy-kv-2.svg", "prompt": "Dunkle Falkensilhouette vor Abendhimmel, eng angeschnitten, ruhige Fläche Mitte, kein Text." }
+    ]
+  },
+  "mood": { "layout": "center", "captions": { "left": "KI-Beratung", "right": "{{Für Führungskräfte}}", "bottom": "Ada Brandt ©" }, "dim": 0.15 },
+  "primitives": {
+    "unit": 8,
+    "radius": { "control": 0, "card": 0, "pill": 999 },
+    "stroke": [1, 1.5],
+    "grid": { "columns": 12, "gutter": 24, "margin": 80 },
+    "motion": { "ease": "cubic-bezier(.2,.8,.2,1)", "ms": 240 }
+  },
+  "pages": {
+    "08": { "text": "Elfenbein trägt die Fläche, Rauch die Schrift. Sattel und Nachtblau kommen aus den Fotos und stehen nur in Bildern oder großen Flächen. Glut ist der eine Akzent: eine Zeile, ein Button." }
+  }
+}

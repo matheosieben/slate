@@ -1,0 +1,320 @@
+/* Notepad („Notizen“ panel and Notizblock card, src/notes). Notes use tldraw's handwriting font
+   Shantell Sans (from @tldraw/assets, OFL) – the only place outside Geist, at the user's request. */
+
+@font-face {
+  font-family: 'Slate Hand';
+  src: url('../../node_modules/@tldraw/assets/fonts/Shantell_Sans-Informal_Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Slate Hand';
+  src: url('../../node_modules/@tldraw/assets/fonts/Shantell_Sans-Informal_Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.slate-side-panel[data-tab="notes"] { height: min(calc(100dvh - 82px), 760px); }
+.slate-notes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.slate-notes-bar { display: flex; align-items: center; gap: 2px; padding: 0 8px 6px; border-bottom: 1px solid var(--slate-border); }
+.slate-surface .slate-notes-bar button {
+  height: 28px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  color: var(--slate-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.slate-surface .slate-notes-bar button:hover:not(:disabled) { color: var(--slate-text); background: var(--slate-hover); }
+
+.slate-notes-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.slate-notes-list {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.slate-notes-list[data-over-new] { box-shadow: inset 0 0 0 2px var(--slate-accent); border-radius: 8px; background: var(--slate-accent-soft); }
+
+.slate-note {
+  position: relative;
+  padding: 10px 6px 6px 24px;
+  border-bottom: 1px dashed var(--slate-border);
+  border-radius: 8px 8px 0 0;
+  transition: background-color .12s, box-shadow .12s;
+}
+.slate-note[data-draft] { border-bottom: 0; }
+.slate-note[data-over] { border-radius: 8px; background: var(--slate-accent-soft); box-shadow: inset 0 0 0 2px var(--slate-accent); }
+.slate-note-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+  color: #d97757;
+  font: 600 10px/14px var(--slate-sans);
+}
+.slate-note-by::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Fold toggle in the left gutter, level with the first line; quiet until the note is hovered. */
+.slate-note .slate-note-fold {
+  position: absolute;
+  top: 11px;
+  left: 3px;
+  width: 18px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--slate-muted);
+  opacity: .45;
+  cursor: pointer;
+  transition: opacity .12s, background-color .12s, color .12s;
+}
+.slate-note[data-by] .slate-note-fold { top: 27px; }
+.slate-note:is(:hover, :focus-within) .slate-note-fold,
+.slate-note[data-collapsed] .slate-note-fold { opacity: 1; }
+.slate-note .slate-note-fold:hover:not(:disabled) { color: var(--slate-text); background: var(--slate-hover); }
+.slate-note .slate-note-fold:disabled { cursor: default; }
+
+.slate-note[data-collapsed] { padding-bottom: 10px; }
+.slate-note .slate-note-summary {
+  width: 100%;
+  min-width: 0;
+  height: 21px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.slate-note .slate-note-summary:disabled { cursor: default; }
+.slate-note-first {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--slate-text) 92%, transparent);
+  font: 400 14px/21px 'Slate Hand', var(--slate-sans), sans-serif;
+}
+.slate-note-hidden { flex: none; color: var(--slate-muted); font: 500 11px/21px var(--slate-sans); white-space: nowrap; }
+
+/* Beats the panels' and cards' `font: inherit` for form fields. */
+.slate-note-text,
+.slate-surface .slate-note-text,
+.pipeline-card .slate-note-text {
+  display: block;
+  width: 100%;
+  min-height: 21px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--slate-text) 92%, transparent);
+  font: 400 14px/21px 'Slate Hand', var(--slate-sans), sans-serif;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  pointer-events: auto;
+}
+.slate-note-text::placeholder { color: var(--slate-muted); opacity: .8; }
+.slate-note[data-draft] .slate-note-text:not(:focus)::placeholder { opacity: .55; }
+
+/* Rendered note view (default when not editing): real bullet & numbered lists with hanging indents. */
+.slate-note-view {
+  min-height: 21px;
+  color: color-mix(in srgb, var(--slate-text) 92%, transparent);
+  font: 400 14px/21px 'Slate Hand', var(--slate-sans), sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  pointer-events: auto;
+  outline: none;
+}
+.slate-note-line { margin: 0; }
+.slate-note-blank { height: 10px; }
+.slate-note-bullets,
+.slate-note-ordered {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.slate-note-view > :first-child.slate-note-bullets,
+.slate-note-view > :first-child.slate-note-ordered { margin-top: 0; }
+.slate-note-bullets + .slate-note-line,
+.slate-note-ordered + .slate-note-line { margin-top: 5px; }
+.slate-note-bullets li,
+.slate-note-ordered li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: start;
+}
+.slate-note-ordered li { grid-template-columns: minmax(18px, auto) minmax(0, 1fr); column-gap: 6px; }
+.slate-note-bullets li[data-indent="1"],
+.slate-note-ordered li[data-indent="1"] { padding-left: 16px; }
+.slate-note-bullets li[data-indent="2"],
+.slate-note-ordered li[data-indent="2"] { padding-left: 32px; }
+.slate-note-bullets li[data-indent="3"],
+.slate-note-ordered li[data-indent="3"] { padding-left: 48px; }
+.slate-note-bullet-dot {
+  width: 5px;
+  height: 5px;
+  margin: 8px 0 0 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--slate-text) 55%, transparent);
+}
+.slate-note-bullets li[data-indent="1"] .slate-note-bullet-dot,
+.slate-note-bullets li[data-indent="3"] .slate-note-bullet-dot {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  margin: 7.5px 0 0 2.5px;
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--slate-text) 55%, transparent);
+}
+.slate-note-ordered-num {
+  color: color-mix(in srgb, var(--slate-text) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.slate-note-images { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.slate-note-image {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--slate-input);
+  box-shadow: inset 0 0 0 1px var(--slate-border);
+  pointer-events: auto;
+}
+.slate-note-image img { width: 100%; height: 100%; display: block; object-fit: cover; cursor: grab; }
+.slate-note-image .slate-note-image-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #000a;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .12s;
+}
+.slate-note-image:hover .slate-note-image-remove,
+.slate-note-image .slate-note-image-remove:focus-visible { opacity: 1; }
+
+.slate-note-actions { margin-top: 4px; height: 24px; display: flex; align-items: center; gap: 2px; color: var(--slate-muted); font-size: 11px; }
+.slate-note-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The tools show on hover/focus (the wrapper hides them, whatever opacity a panel gives buttons). */
+.slate-note-tools { display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+.slate-note:is(:hover, :focus-within) .slate-note-tools,
+.slate-note-tools:has([data-armed]) { opacity: 1; }
+.slate-note-actions button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--slate-muted);
+  pointer-events: auto;
+}
+.slate-note .slate-note-actions button:disabled { opacity: .35; }
+.slate-note-actions button:hover:not(:disabled) { color: var(--slate-text); background: var(--slate-hover); }
+.slate-note-actions button[data-armed] { color: var(--slate-panel); background: var(--slate-error); }
+
+.slate-notes-hint { margin: 6px 6px 0; color: var(--slate-muted); font-size: 11px; line-height: 16px; }
+.slate-notes-drop { margin: 8px 6px 0; color: var(--slate-accent-text); font-size: 11px; font-weight: 600; text-align: center; }
+.slate-notes-error { margin: 6px 12px; color: var(--slate-error); font-size: 11px; line-height: 15px; }
+
+/* Notizblock card on the canvas. */
+.pipeline-card-notes .pipeline-card-header { padding-right: 96px; }
+.pipeline-card-notes .pipeline-card-header > svg { color: #e5b94e; }
+.notes-count {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--slate-muted);
+  font-size: 11px;
+}
+.notes-body { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; }
+.notes-body .slate-notes-list { padding: 2px 10px 10px; pointer-events: auto; }
+.notes-body .slate-notes-wrap { mask-image: linear-gradient(to bottom, transparent, #000 10px); }
+.notes-actions { display: flex; gap: 4px; padding: 8px; border-top: 1px solid var(--slate-border); }
+.pipeline-card .notes-actions button {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--slate-border);
+  border-radius: 7px;
+  background: none;
+  color: var(--slate-text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pipeline-card .notes-actions button:hover:not(:disabled) { border-color: var(--slate-accent); background: var(--slate-accent-soft); }
+.pipeline-card .notes-actions svg { flex: none; }
+.slate-capture :is(.notes-actions, .slate-note-actions, .slate-note-image-remove, .slate-note-fold) { visibility: hidden; }
+
+/* Card title as notepad switcher (only when the board has several notepads). */
+.notes-pad-picker { position: relative; display: flex; align-items: center; gap: 2px; }
+.notes-pad-picker select {
+  appearance: none; min-width: 0; max-width: 100%; padding: 0 16px 0 0; border: 0; background: transparent;
+  color: inherit; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.notes-pad-picker select:focus-visible { outline: 1px solid var(--slate-accent); outline-offset: 2px; border-radius: 3px; }
+.notes-pad-picker svg { position: absolute; right: 0; pointer-events: none; opacity: 0.7; }
+
+/* Notepad switcher at the top of the „Notizen“ panel. */
+.slate-notes-pads { display: flex; align-items: center; gap: 2px; padding: 0 8px 4px; }
+.slate-notes-pad-select {
+  position: relative; flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; gap: 6px;
+  padding: 0 8px; border-radius: 6px; color: var(--slate-text); cursor: pointer;
+}
+.slate-notes-pad-select:hover { background: var(--slate-hover); }
+.slate-notes-pad-select:focus-within { box-shadow: inset 0 0 0 1px var(--slate-accent); }
+.slate-notes-pad-select select {
+  appearance: none; flex: 1; min-width: 0; height: 100%; padding: 0 14px 0 0; border: 0; outline: 0; background: transparent;
+  color: inherit; font: inherit; font-size: 12px; font-weight: 600; text-overflow: ellipsis; cursor: pointer;
+}
+.slate-notes-pad-select > svg:last-child { position: absolute; right: 8px; pointer-events: none; color: var(--slate-muted); }
+.slate-notes-pad-name {
+  flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; outline: 0;
+  background: var(--slate-input); box-shadow: inset 0 0 0 1px var(--slate-accent); color: var(--slate-text); font: inherit; font-size: 12px; font-weight: 600;
+}
+.slate-notes-pads .slate-icon-button[data-armed] { color: var(--slate-error); background: var(--slate-hover); }

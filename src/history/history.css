@@ -1,0 +1,153 @@
+/* „Verlauf“ side panel: collapsed rows, details open one at a time. */
+.slate-side-panel[data-tab="history"] { height: min(calc(100dvh - 82px), 760px); }
+.slate-history { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.slate-history-filters { display: flex; gap: 2px; padding: 8px; }
+.slate-history-filters button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--slate-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.slate-history-filters button:hover { color: var(--slate-text); background: var(--slate-input); }
+.slate-history-filters button[aria-selected="true"] { color: var(--slate-text); background: var(--slate-input); }
+.slate-history-filters button span { color: var(--slate-muted); font-variant-numeric: tabular-nums; }
+.slate-history-scroll { flex: 1; border-top: 1px solid var(--slate-border); }
+.slate-history-empty, .slate-history-error { margin: 0; padding: 12px; color: var(--slate-muted); font-size: 11px; line-height: 1.5; }
+.slate-history-error { color: var(--slate-error); }
+.slate-history-list { list-style: none; margin: 0; padding: 4px; }
+.slate-history-item { border-radius: 6px; }
+.slate-history-item[data-open] { background: var(--slate-input); margin: 2px 0; }
+.slate-history-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--slate-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.slate-history-item:not([data-open]) .slate-history-row:hover { background: var(--slate-input); }
+.slate-history-thumb {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--slate-hover);
+  color: var(--slate-muted);
+}
+.slate-history-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.slate-history-thumb[data-svg] img, .slate-history-images a[data-svg] img { object-fit: contain; }
+.slate-history-thumb[data-svg], .slate-history-images a[data-svg] {
+  background-color: var(--slate-input);
+  background-image: conic-gradient(var(--slate-checker) 25%, transparent 0 50%, var(--slate-checker) 0 75%, transparent 0);
+  background-size: 8px 8px;
+}
+.slate-history-more {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  min-width: 13px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #000000b3;
+  color: #fff;
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+}
+.slate-history-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.slate-history-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+.slate-history-item[data-open] .slate-history-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.slate-history-meta { display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--slate-muted); font-size: 11px; }
+.slate-history-meta svg { flex: none; }
+.slate-history-chevron { flex: none; color: var(--slate-muted); transition: transform .15s; }
+.slate-history-item[data-open] .slate-history-chevron { transform: rotate(180deg); }
+.slate-history-details { display: grid; gap: 8px; padding: 4px 8px 8px; }
+.slate-history-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.slate-history-images a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 4px; background: var(--slate-hover); }
+.slate-history-images img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slate-history-refs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; color: var(--slate-muted); font-size: 11px; }
+.slate-history-refs span { margin-right: 4px; }
+.slate-history-refs a { width: 24px; height: 24px; overflow: hidden; border-radius: 3px; background: var(--slate-hover); }
+.slate-history-refs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slate-history-section { border-radius: 5px; background: var(--slate-panel); }
+.slate-history-section summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 4px 0 8px;
+  color: var(--slate-muted);
+  font-size: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+.slate-history-section summary::-webkit-details-marker { display: none; }
+.slate-history-section summary::before { content: '▸'; font-size: 9px; transition: transform .15s; }
+.slate-history-section[open] summary::before { transform: rotate(90deg); }
+.slate-history-section summary:hover { color: var(--slate-text); }
+.slate-history-section summary button {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--slate-muted);
+  cursor: pointer;
+}
+.slate-history-section summary button:hover { color: var(--slate-text); background: var(--slate-input); }
+.slate-history-section pre {
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: 0 8px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--slate-text);
+  scrollbar-width: thin;
+}
+.slate-history-section pre[data-mono] { font-family: 'Geist Mono', monospace; font-size: 10.5px; }
+.slate-history-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.slate-history-actions button, .slate-history-actions a {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--slate-panel);
+  color: var(--slate-text);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.slate-history-actions button:hover, .slate-history-actions a:hover { background: var(--slate-hover); }

@@ -1,0 +1,29 @@
+/* „Bereiche“ panel. Shares the bar, hint and rename field styles of the notes panel. */
+.slate-areas { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.slate-areas-bar { flex-wrap: nowrap; }
+.slate-areas-bar-icons { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; flex: none; }
+.slate-areas-bar-icons .slate-icon-button { width: 28px; min-height: 28px; padding: 0; color: var(--slate-muted); }
+.slate-areas-bar-icons .slate-icon-button:hover:not(:disabled) { color: var(--slate-text); }
+.slate-areas-list { flex: 0 1 auto; min-height: 0; margin: 0; padding: 6px 8px; list-style: none; overflow-y: auto; scrollbar-width: thin; }
+.slate-area-row { position: relative; display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+.slate-area-row:hover { background: var(--slate-hover); }
+.slate-area-row[data-here] { background: var(--slate-accent-soft); }
+.slate-surface .slate-area-open {
+  flex: 1; min-width: 0; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px;
+  border-radius: 6px; color: var(--slate-text); text-align: left;
+}
+.slate-area-open > svg { flex: none; color: var(--slate-muted); }
+.slate-area-row[data-here] .slate-area-open > svg { color: var(--slate-accent-text); }
+.slate-area-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
+.slate-area-count { flex: none; color: var(--slate-muted); font-size: 11px; }
+.slate-area-actions { display: none; flex: none; }
+.slate-area-row:hover .slate-area-actions,
+.slate-area-row:focus-within .slate-area-actions { display: flex; }
+.slate-area-row:hover .slate-area-count,
+.slate-area-row:focus-within .slate-area-count { display: none; }
+.slate-area-actions .slate-icon-button { width: 28px; min-height: 28px; color: var(--slate-muted); }
+.slate-area-actions .slate-icon-button:hover { color: var(--slate-text); }
+.slate-area-actions .slate-icon-button[data-armed] { color: var(--slate-error); }
+.slate-area-row .slate-notes-pad-name { margin: 4px 0; }
+.slate-areas-hint { margin: 8px 14px; }
+.slate-areas-foot { margin: 4px 14px 12px; color: var(--slate-muted); font-size: 11px; line-height: 16px; }
