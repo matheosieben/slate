@@ -5,6 +5,7 @@ import { useStop } from '../pipeline/stop'
 import { Icon } from '../ui/Icon'
 import { attachSelection, fileImages, libraryImages, noteToGenerator } from './actions'
 import { autoBulletOnChange, handleListKey, parseNoteBlocks } from './format'
+import { thumbSrc } from '../assets'
 import {
   addNote, attachToNote, getNotes, isFoldable, isNotesCard, MAX_NOTE_TEXT, newNoteId, noteSummary, noteTime, notesDropTarget,
   MAIN_PAD, removeNote, updateNote,
@@ -198,7 +199,7 @@ function NoteItem({ editor, board, note, draft, over, readOnly, canAttach, onCre
       : <NoteView text={note.text} readOnly={readOnly} stop={stop} onEdit={startEditing} />}
     {note.images.length > 0 && <div className="slate-note-images">
       {note.images.map((image) => <figure key={image.src} className="slate-note-image">
-        <img {...stop} src={image.src} alt={image.name ?? 'Bild'} draggable={!readOnly}
+        <img {...stop} src={thumbSrc(image.src, 256)} alt={image.name ?? 'Bild'} draggable={!readOnly}
           data-tooltip="Ziehen: auf den Canvas oder auf eine Generator-Karte"
           onDragStart={(event) => {
             const item: LibraryItem = { kind: 'pin', key: image.src, src: image.src, w: image.w, h: image.h, name: image.name ?? '' }

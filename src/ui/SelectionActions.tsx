@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useEditor, useToasts, useValue, type TLShape } from 'tldraw'
 import { brandId } from '../../shared/brand'
 import { DEFAULT_AREA_NAME, focusArea, isArea } from '../areas/model'
@@ -12,6 +12,7 @@ import { generatorFor, reveal } from '../pipeline/results'
 import { openAdaptAgent, openReviewAgent } from '../adapt/open'
 import { openEffectStudio } from '../effects/actions'
 import { Icon, type IconName } from './Icon'
+import { useStableValue } from './useStableValue'
 
 function imageSrc(editor: ReturnType<typeof useEditor>, shape: TLShape) {
   if (shape.type !== 'image' || !shape.props.assetId) return
@@ -36,19 +37,16 @@ export function SelectionActions() {
   const [noteDraft, setNoteDraft] = useState('')
   const [divDraft, setDivDraft] = useState('')
 
-  const state = useValue('slate selection actions', () => {
+  // Content depends on the selection only; the position follows the camera in `SelectionAnchor`,
+  // so panning and zooming re-render the small anchor, not the whole action bar.
+  const state = useStableValue('slate selection actions', () => {
     if (editor.getIsReadonly() || !editor.isIn('select.idle')) return
     const shapes = editor.getSelectedShapes()
     if (!shapes.length || shapes.some((shape) => isNode(shape) || shape.isLocked)) return
-    const bounds = editor.getSelectionScreenBounds()
-    const viewport = editor.getViewportScreenBounds()
-    if (!bounds) return
-    const clampX = Math.max(160, Math.min(viewport.w - 160, bounds.midX - viewport.x))
-    const clampY = Math.max(76, Math.min(viewport.h - 84, bounds.maxY - viewport.y + 34))
 
     if (shapes.length === 1 && isArea(shapes[0])) {
       const name = shapes[0].props.name.trim() || DEFAULT_AREA_NAME
-      return { ids: [shapes[0].id], type: 'area' as const, name, x: clampX, y: clampY }
+      return { ids: [shapes[0].id], type: 'area' as const, name }
     }
     const hasDraft = shapes.some((shape) => shape.type === 'html' || (shape.type === 'frame' && !isArea(shape)))
     const onlyDraftAndImages = shapes.every((shape) =>
@@ -60,17 +58,13 @@ export function SelectionActions() {
         ids: shapes.map((shape) => shape.id),
         type: hasImages ? 'benchmark-review' as const : 'draft' as const,
         name: '',
-        x: clampX,
-        y: clampY,
       }
     }
     const types = new Set(shapes.map((shape) => sourceType(editor, shape)))
     if (types.has(undefined)) return
     // Mixed image + text selection (e.g. reference image + quick note) goes straight to Adaptieren / Referenz!
     const kind = types.size === 1 ? ([...types][0] as 'image' | 'text') : 'mixed' as const
-    const barHalf = kind === 'image' ? Math.min(340, viewport.w / 2 - 16) : 160
-    const safeX = Math.max(barHalf, Math.min(viewport.w - barHalf, bounds.midX - viewport.x))
-    return { ids: shapes.map((shape) => shape.id), type: kind, name: '', x: safeX, y: clampY }
+    return { ids: shapes.map((shape) => shape.id), type: kind, name: '' }
   }, [editor])
 
   const selectionKey = state?.ids.join(',')
@@ -255,8 +249,7 @@ export function SelectionActions() {
     { icon: 'sparkles', label: 'Als Prompt', tooltip: 'Neue „Bild generieren“-Karte mit diesem Text als Prompt', run: () => generatorFor(editor, state.ids) },
   ]
 
-  return <div className="slate-selection-actions" role="toolbar" aria-label="Aktionen für die Auswahl"
-    style={{ left: state.x, top: state.y }}>
+  return <SelectionAnchor wide={state.type === 'image'}>
     {actions.map((action) => <button key={action.label} type="button" data-tooltip={action.tooltip} disabled={action.disabled}
       data-active={action.active || undefined}
       onClick={action.run}><Icon name={action.icon} size={14} /><span>{action.label}</span></button>)}
@@ -298,5 +291,23 @@ export function SelectionActions() {
         <Icon name="sparkles" size={14} /><span><b>Mit KI freistellen</b><small>GPT Image über dein ChatGPT-Abo – für komplexe Hintergründe, ca. 1 Min.</small></span>
       </button>
     </div>}
-  </div>
+  </SelectionAnchor>
+}
+
+/** Positions the action bar under the selection; the only part that follows the camera. */
+function SelectionAnchor({ wide, children }: { wide: boolean; children: ReactNode }) {
+  const editor = useEditor()
+  const position = useValue('slate selection actions position', () => {
+    const bounds = editor.getSelectionScreenBounds()
+    if (!bounds) return
+    const viewport = editor.getViewportScreenBounds()
+    const half = wide ? Math.min(340, viewport.w / 2 - 16) : 160
+    return {
+      x: Math.max(half, Math.min(viewport.w - half, bounds.midX - viewport.x)),
+      y: Math.max(76, Math.min(viewport.h - 84, bounds.maxY - viewport.y + 34)),
+    }
+  }, [editor, wide])
+  if (!position) return null
+  return <div className="slate-selection-actions" role="toolbar" aria-label="Aktionen für die Auswahl"
+    style={{ left: position.x, top: position.y }}>{children}</div>
 }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useActions, useEditor, useTldrawUiComponents, useToasts, useValue } from 'tldraw'
 import { BoardMenu } from '../boards/BoardMenu'
-import { areaAt } from '../areas/model'
+import { areaAt, getAreas } from '../areas/model'
 import { tidyArea, tidyBoard, tidySummary } from '../areas/tidy'
 import { useBoardUi } from './boardContext'
 import { DesignPanel } from './DesignPanel'
@@ -52,7 +52,10 @@ export function FilePanel() {
   const dark = useValue('slate color scheme', () => editor.getColorMode() === 'dark', [editor])
   const undo = useValue('slate can undo', () => editor.canUndo(), [editor])
   const redo = useValue('slate can redo', () => editor.canRedo(), [editor])
-  const hereArea = useValue('slate menu area in view', () => areaAt(editor, editor.getViewportPageBounds().center), [editor])
+  // Primitive values: an object would be new on every camera frame and re-render the whole panel.
+  const hereAreaId = useValue('slate menu area in view', () => areaAt(editor, editor.getViewportPageBounds().center)?.id, [editor])
+  const hereAreaName = useValue('slate menu area name', () => hereAreaId && getAreas(editor).find((area) => area.id === hereAreaId)?.name, [editor, hereAreaId])
+  const hereArea = hereAreaId && hereAreaName ? { id: hereAreaId, name: hereAreaName } : undefined
   const [panel, setPanelState] = useState<SidePanelTab | null>(null)
   // The chat stays mounted while the panel is open, so switching tabs keeps its state.
   const [chatOpened, setChatOpened] = useState(false)

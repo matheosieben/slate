@@ -1,4 +1,4 @@
-import { useEditor, useValue } from 'tldraw'
+import { computed, useEditor, useValue, type Computed, type Editor, type TLShape } from 'tldraw'
 import { useBrandKit } from '../brand/store'
 
 /**
@@ -6,21 +6,40 @@ import { useBrandKit } from '../brand/store'
  * images so the user and reviewers immediately see *why* each reference sits on the board.
  * Mounted inside `CanvasOverlays` (automatically hidden during `?capture=1`).
  */
+type Annotated = { shape: TLShape; note: string; division: string }
+type Badge = { id: string; x: number; y: number; maxW: number; note: string; division: string }
+const NONE: Badge[] = []
+const annotatedCache = new WeakMap<Editor, Computed<Annotated[]>>()
+
+/** Annotated images of the page – independent of the camera, so panning only re-projects these. */
+function annotatedImages(editor: Editor) {
+  let cached = annotatedCache.get(editor)
+  if (!cached) {
+    cached = computed('annotated images', () => {
+      const out: Annotated[] = []
+      for (const shape of editor.getCurrentPageShapes()) {
+        if (shape.type !== 'image' || shape.meta.hidden === true) continue
+        const note = typeof shape.meta.note === 'string' ? shape.meta.note.trim() : ''
+        const division = typeof shape.meta.division === 'string' ? shape.meta.division.trim() : ''
+        if (note || division) out.push({ shape, note, division })
+      }
+      return out
+    })
+    annotatedCache.set(editor, cached)
+  }
+  return cached.get()
+}
+
 export function ImageNoteBadges() {
   const editor = useEditor()
   const { kit } = useBrandKit(editor)
   const items = useValue('annotated image badges', () => {
-    const zoom = editor.getZoomLevel()
-    if (zoom < 0.22) return []
+    const annotated = annotatedImages(editor)
+    if (!annotated.length || editor.getZoomLevel() < 0.22) return NONE
     const viewport = editor.getViewportScreenBounds()
     const selected = new Set(editor.getSelectedShapeIds())
-    const shapes = editor.getCurrentPageShapes()
-    const out: { id: string; x: number; y: number; maxW: number; note: string; division: string }[] = []
-    for (const shape of shapes) {
-      if (shape.type !== 'image' || shape.meta.hidden === true) continue
-      const note = typeof shape.meta.note === 'string' ? shape.meta.note.trim() : ''
-      const division = typeof shape.meta.division === 'string' ? shape.meta.division.trim() : ''
-      if (!note && !division) continue
+    const out: Badge[] = []
+    for (const { shape, note, division } of annotated) {
       const bounds = editor.getShapePageBounds(shape)
       if (!bounds) continue
       const tl = editor.pageToScreen({ x: bounds.minX, y: bounds.minY })
@@ -40,7 +59,7 @@ export function ImageNoteBadges() {
         division,
       })
     }
-    return out
+    return out.length ? out : NONE
   }, [editor])
 
   if (!items.length) return null

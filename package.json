@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "app": "NODE_ENV=production vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "slate": "node bin/slate.mjs",

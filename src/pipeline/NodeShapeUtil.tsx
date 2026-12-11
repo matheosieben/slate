@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
+import { thumbSrc } from '../assets'
 import {
   BaseBoxShapeUtil, createShapePropsMigrationIds, createShapePropsMigrationSequence, HTMLContainer, resizeBox, T, useEditor, useValue,
   type Editor, type RecordProps, type TLResizeInfo, type TLShapeId,
 } from 'tldraw'
+import { useStableValue } from '../ui/useStableValue'
 import {
   ASPECTS, BRIEFING_MODES, generateAgent, imageGeneratorLabel, MAX_IMAGE_REFS, MAX_PROMPT_LENGTH, OUTPUT_MODES, REF_ROLE_LABELS, REF_ROLES,
   type Aspect, type GenerateJob, type ImageCount, type OutputMode, type PipelineImage, type RefRole,
@@ -247,8 +249,9 @@ function References({ editor, node, refs, readOnly }: { editor: Editor; node: Pi
   const canAdd = !readOnly && total < MAX_IMAGE_REFS
   const tiles = refs.length + (canAdd ? 1 : 0)
   const size = Math.max(28, Math.min(48, Math.floor((GENERATE_LAYOUT.inner - (tiles - 1) * 6) / Math.max(tiles, 1))))
-  const selected = useValue('pipeline selected references', () => editor.getSelectedShapes()
-    .filter((shape) => shape.id !== node.id && sourceType(editor, shape) === 'image'), [editor, node.id])
+  // Ids only (stable while the selected shapes move); resolved when connecting.
+  const selectedIds = useStableValue('pipeline selected references', () => editor.getSelectedShapes()
+    .filter((shape) => shape.id !== node.id && sourceType(editor, shape) === 'image').map((shape) => shape.id), [editor, node.id])
 
   async function upload(files: Iterable<File>) {
     setBusy(true)
@@ -267,7 +270,10 @@ function References({ editor, node, refs, readOnly }: { editor: Editor; node: Pi
     setError('')
     editor.markHistoryStoppingPoint('Referenzen verbinden')
     try {
-      for (const shape of selected) connectNodes(editor, shape, node, undefined, 'refs')
+      for (const id of selectedIds) {
+        const shape = editor.getShape(id)
+        if (shape) connectNodes(editor, shape, node, undefined, 'refs')
+      }
     } catch (error) {
       setError(error instanceof Error ? error.message : String(error))
     }
@@ -322,7 +328,7 @@ function References({ editor, node, refs, readOnly }: { editor: Editor; node: Pi
               const bounds = editor.getShapePageBounds(ref.edge.from.nodeId)
               if (bounds && !editor.getViewportPageBounds().includes(bounds)) editor.centerOnPoint(bounds.center, { animation: { duration: 200 } })
             }}>
-            {image ? <img src={image.src} alt="" draggable={false} /> : <Icon name={origin ? 'sparkles' : 'image'} size={14} />}
+            {image ? <img src={thumbSrc(image.src, 48)} alt="" draggable={false} /> : <Icon name={origin ? 'sparkles' : 'image'} size={14} />}
             <span className="pipeline-ref-index">{origin ? <Icon name="sparkles" size={8} /> : null}{i + 1}</span>
             {ref.images.length > 1 && <span className="pipeline-ref-more">+{ref.images.length - 1}</span>}
           </button>
@@ -345,8 +351,8 @@ function References({ editor, node, refs, readOnly }: { editor: Editor; node: Pi
           <button type="button" role="menuitem" onClick={() => { setMenu(false); input.current?.click() }}>
             <Icon name="upload" size={14} /><span>Bild hochladen …</span>
           </button>
-          <button type="button" role="menuitem" disabled={!selected.length} onClick={connectSelected}>
-            <Icon name="link" size={14} /><span>Ausgewählte Bilder verbinden</span>{selected.length > 0 && <kbd>{selected.length}</kbd>}
+          <button type="button" role="menuitem" disabled={!selectedIds.length} onClick={connectSelected}>
+            <Icon name="link" size={14} /><span>Ausgewählte Bilder verbinden</span>{selectedIds.length > 0 && <kbd>{selectedIds.length}</kbd>}
           </button>
         </div>}
       </div>}
@@ -428,7 +434,7 @@ function Results({ editor, node, readOnly }: { editor: Editor; node: PipelineNod
   const stop = useStop(editor)
   const [selected, setSelected] = useState(0)
   const [text, setText] = useState('')
-  const followers = useValue('pipeline result followers', () => followersBySource(editor, node.id), [editor, node.id])
+  const followers = useStableValue('pipeline result followers', () => followersBySource(editor, node.id), [editor, node.id])
   const { runs } = node.props
   const index = shownRunIndex(node.props)
   const run = runs[index]
@@ -478,7 +484,7 @@ function Results({ editor, node, readOnly }: { editor: Editor; node: PipelineNod
           <button {...stop} type="button" className="pipeline-result-image" aria-pressed={many ? i === active : undefined}
             aria-label={`Ergebnis ${i + 1}${many ? ' auswählen' : ''} – Doppelklick vergrößert`}
             onClick={() => setSelected(i)} onDoubleClick={() => lightbox(editor).set({ nodeId: node.id, index: i })}>
-            <img src={image.src} alt="" draggable={false} />
+            <img src={thumbSrc(image.src, many ? 256 : 512)} alt="" draggable={false} />
           </button>
           {many && <span className="pipeline-result-index">{i + 1}</span>}
           {image.label && <span className="pipeline-result-engine" data-tooltip={`Generiert mit ${image.label}`}>{image.label}</span>}
@@ -509,7 +515,7 @@ function Results({ editor, node, readOnly }: { editor: Editor; node: PipelineNod
       if (text.trim() && image && act(image, 'refine', text)) setText('')
     }}>
       {many && <span className="pipeline-refine-pick" data-tooltip={`Ändert Ergebnis ${active + 1} – anderes Bild anklicken zum Wechseln`}>
-        <img src={run.images[active]?.src} alt="" draggable={false} /><b>{active + 1}</b>
+        <img src={thumbSrc(run.images[active]?.src, 32)} alt="" draggable={false} /><b>{active + 1}</b>
       </span>}
       <input value={text} onChange={(event) => setText(event.currentTarget.value)} maxLength={2000}
         aria-label={many ? `Ergebnis ${active + 1} ändern` : 'Ergebnis ändern'} placeholder="Was soll sich ändern?"
@@ -526,7 +532,7 @@ function GenerateBody({ editor, node, readOnly }: { editor: Editor; node: Pipeli
   const runtime = pipelineRuntime(editor)
   const job = useValue('pipeline node job', () => runtime.jobs.get()[node.id], [runtime, node.id])
   const run = useValue('pipeline node run', () => runtime.active.get().find(({ nodes }) => nodes.has(node.id)), [runtime, node.id])
-  const inputs = useValue('pipeline generate inputs', () => {
+  const inputs = useStableValue('pipeline generate inputs', () => {
     const shape = editor.getShape(node.id)
     return isNode(shape) ? describeInputs(editor, shape) : { texts: [], refs: [] }
   }, [editor, node.id])
@@ -649,7 +655,7 @@ function previewImages(editor: Editor, id: TLShapeId) {
 }
 
 function Preview({ editor, shape, readOnly }: { editor: Editor; shape: PipelineNode; readOnly: boolean }) {
-  const images = useValue('preview incoming images', () => previewImages(editor, shape.id), [editor, shape.id])
+  const images = useStableValue('preview incoming images', () => previewImages(editor, shape.id), [editor, shape.id])
   const stop = useStop(editor)
   const [selected, setSelected] = useState(0)
   const active = images[selected] ?? images[0]
@@ -672,11 +678,11 @@ function Preview({ editor, shape, readOnly }: { editor: Editor; shape: PipelineN
 
   return <div className="pipeline-body pipeline-preview">
     <div className="pipeline-preview-image">
-      {active ? <img src={active.src} alt={`Vorschaubild ${images.indexOf(active) + 1}`} draggable={false} /> : <span>Bildquelle anschließen</span>}
+      {active ? <img src={thumbSrc(active.src, 512)} alt={`Vorschaubild ${images.indexOf(active) + 1}`} draggable={false} /> : <span>Bildquelle anschließen</span>}
     </div>
     {images.length > 1 && <div {...stop} className="pipeline-thumbs" aria-label="Vorschaubilder">
       {images.map((image, i) => <button key={`${i}:${image.src}`} type="button" aria-label={`Bild ${i + 1}`} aria-pressed={image === active}
-        disabled={readOnly} onClick={() => setSelected(i)}><img src={image.src} alt="" draggable={false} /></button>)}
+        disabled={readOnly} onClick={() => setSelected(i)}><img src={thumbSrc(image.src, 64)} alt="" draggable={false} /></button>)}
     </div>}
     <button {...stop} type="button" className="pipeline-run" disabled={readOnly || !images.length} onClick={placeImages}>Auf Canvas legen</button>
   </div>
@@ -708,7 +714,7 @@ function ImageLoader({ editor, shape, readOnly }: { editor: Editor; shape: Pipel
 
   return <div className="pipeline-body pipeline-loader">
     <button {...stop} type="button" className="pipeline-upload" disabled={readOnly || busy} onClick={() => input.current?.click()}>
-      {image ? <img src={image.src} alt="Geladenes Bild" draggable={false} /> : <span>{busy ? 'Lädt …' : 'Bild wählen'}</span>}
+      {image ? <img src={thumbSrc(image.src, 512)} alt="Geladenes Bild" draggable={false} /> : <span>{busy ? 'Lädt …' : 'Bild wählen'}</span>}
     </button>
     <input type="file" accept="image/*" ref={input} hidden onChange={(event) => {
       void load(event.currentTarget.files?.[0])

@@ -48,8 +48,10 @@ function WireOverlay() {
   const state = useValue('pipeline picker and drag', () => pointer.get(), [pointer])
   const menu = useRef<HTMLDivElement>(null)
   const file = useRef<HTMLInputElement>(null)
-  const camera = useValue('pipeline picker camera', () => editor.getCamera(), [editor])
-  const viewport = useValue('pipeline picker viewport', () => editor.getViewportScreenBounds(), [editor])
+  // Follow the camera only while a wire or the picker is open – otherwise panning would re-render this.
+  const active = !!(state.drag ?? state.picker)
+  const camera = useValue('pipeline picker camera', () => active ? editor.getCamera() : undefined, [editor, active])
+  const viewport = useValue('pipeline picker viewport', () => active ? editor.getViewportScreenBounds() : undefined, [editor, active])
 
   useEffect(() => {
     if (!state.picker && !state.error) return
@@ -73,7 +75,7 @@ function WireOverlay() {
   const endpoint = state.drag ?? state.picker
   const origin = endpoint && getPort(editor, endpoint.from)
   if (state.error) return <div className="pipeline-toast" role="alert">{state.error}</div>
-  if (!endpoint || !origin) return null
+  if (!endpoint || !origin || !camera || !viewport) return null
 
   const target = state.drag?.target && getPort(editor, state.drag.target)
   const ownPage = portPoint(editor, origin, target ? editor.getShapePageBounds(target.shape)?.center : endpoint.point)

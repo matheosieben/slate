@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { useEditor, useToasts, useValue } from 'tldraw'
+import { thumbSrc } from '../assets'
 import {
   ASPECTS, OUTPUT_MODES, type Aspect, type OutputMode,
 } from '../../shared/pipeline'
@@ -273,7 +274,7 @@ function Assets({ kit, change }: { kit: BrandKit; change: (change: Change) => vo
               editor.markHistoryStoppingPoint('Marken-Asset platzieren')
               const id = placeImage(editor, asset, { x: center.x - w / 2, y: center.y - (asset.h * w / asset.w) / 2 }, w, { name: asset.name })
               editor.select(id)
-            }}><img src={asset.src} alt={asset.name} draggable={false} /></button>
+            }}><img src={thumbSrc(asset.src, 128)} alt={asset.name} draggable={false} /></button>
           {asset.role === 'logo' && <span className="slate-brand-badge">Logo</span>}
           {div && <i className="slate-brand-asset-div" style={{ background: div.accent }} title={div.name} />}
           <IconButton icon="draw" size={10} label={`${asset.name} kommentieren`} className="slate-brand-asset-edit"

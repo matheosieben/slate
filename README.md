@@ -37,7 +37,8 @@ Node.js ab 22.12 verwenden.
 
 ```sh
 npm ci
-npm run dev
+npm run app   # Alltag: Production-React, deutlich flüssiger auf dem Canvas
+npm run dev   # Entwicklung: Hot-Reload, React-Dev-Build
 ```
 
 [Slate öffnen](http://127.0.0.1:7400). Das Standardboard heißt `brand`. Über die Board-Auswahl oder `?board=<name>` lässt sich ein anderes öffnen. Board-Namen dürfen Kleinbuchstaben, Zahlen, Bindestriche und Unterstriche enthalten.
@@ -50,6 +51,10 @@ Board-Dokumente liegen als formatierte JSON-Dateien unter `boards/<name>.json`. 
   `bin/slate-open.sh` aufruft: startet den Server im Hintergrund, falls er nicht läuft, und öffnet
   das Board `brand` im Standardbrowser.
 - Terminal: `npm run open [-- <board>]` (starten + öffnen), `npm run stop` (Server beenden).
+  Der Launcher startet `npm run app`; mit `SLATE_DEV=1` stattdessen `npm run dev`.
+- Bilder lädt der Canvas in der angezeigten Größe: `/assets/…png|jpg?w=<128…2048>` liefert eine
+  verkleinerte Kopie (macOS `sips`, Cache in `$TMPDIR/slate-thumbs/`, Originale bleiben unberührt).
+  Export, Kopieren und `?capture=1` nutzen immer das Original.
   `SLATE_BROWSER="Safari" npm run open` öffnet in einem bestimmten Browser.
 - Server-Log: `~/Library/Logs/slate-dev.log`. Der Server läuft weiter, bis `npm run stop` oder
   Abmelden/Neustart.

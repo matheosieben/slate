@@ -1,9 +1,10 @@
 import {
-  BindingUtil, createShapeId, createShapePropsMigrationIds, createShapePropsMigrationSequence, CubicBezier2d, getIndicesBetween,
-  ShapeUtil, SVGContainer, T, Vec, type BindingOnShapeDeleteOptions, type BindingOnShapeIsolateOptions, type BindingOnShapeChangeOptions, type Editor,
+  BindingUtil, computed, createShapeId, createShapePropsMigrationIds, createShapePropsMigrationSequence, CubicBezier2d, getIndicesBetween,
+  ShapeUtil, SVGContainer, T, Vec, type BindingOnShapeDeleteOptions, type BindingOnShapeIsolateOptions, type BindingOnShapeChangeOptions, type Computed, type Editor,
   type TLBinding, type TLParentId, type TLShape, type TLShapeId, type VecLike,
 } from 'tldraw'
 import type { PipelineImage } from '../../shared/pipeline'
+import { thumbSrc } from '../assets'
 import {
   getPort, imageValidator, isNode, NODE_DEFS, normalizePortId, PORT_COLORS, portPoint, SHAPE_PORT, sourceType,
   type Endpoint, type PipelineConnection, type PipelineNode, type PortRef, type PortType,
@@ -141,22 +142,50 @@ function PickThumb({ image, at, color, clip }: { image: PipelineImage; at: VecLi
   return <g>
     <clipPath id={clip}><rect x={x} y={y} width={PICK_SIZE} height={PICK_SIZE} rx={7} /></clipPath>
     <rect x={x - 2} y={y - 2} width={PICK_SIZE + 4} height={PICK_SIZE + 4} rx={9} fill={color} />
-    <image href={image.src} x={x} y={y} width={PICK_SIZE} height={PICK_SIZE} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} />
+    <image href={thumbSrc(image.src, PICK_SIZE)} x={x} y={y} width={PICK_SIZE} height={PICK_SIZE} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} />
   </g>
 }
 
 export type Edge = { id: TLShapeId; from: PortRef; to: PortRef; type: PortType; order: number; pick: PipelineImage | null }
 
-export function getEdges(editor: Editor): Edge[] {
-  return editor.getCurrentPageShapes().flatMap((shape) => {
-    if (shape.type !== connectionType) return []
+function computeEdges(editor: Editor, connections: { get(): TLShape[] }): Edge[] {
+  const onPage = editor.getCurrentPageShapeIds()
+  return connections.get().flatMap((shape) => {
+    if (shape.type !== connectionType || !onPage.has(shape.id)) return []
     const { from, to } = connectionEnds(editor, shape.id)
     if (!from || !to) return []
     const target = editor.getShape(to.toId)
     const toRef = bindingRef(to)
     if (isNode(target)) toRef.portId = normalizePortId(target.props.kind, toRef.portId)
     return [{ id: shape.id, from: bindingRef(from), to: toRef, type: shape.props.dataType, order: to.props.order, pick: shape.props.pick }]
+  }).sort((a, b) => a.id.localeCompare(b.id))
+}
+
+const samePort = (a: PortRef, b: PortRef) => a.nodeId === b.nodeId && a.portId === b.portId && a.direction === b.direction
+function sameEdges(a: Edge[], b: Edge[]) {
+  return a.length === b.length && a.every((edge, i) => {
+    const other = b[i]
+    return edge.id === other.id && edge.type === other.type && edge.order === other.order && edge.pick === other.pick &&
+      samePort(edge.from, other.from) && samePort(edge.to, other.to)
   })
+}
+
+const edgeCache = new WeakMap<Editor, Computed<Edge[]>>()
+
+/**
+ * All wires of the current page. Cached per editor and only recomputed when connection shapes,
+ * bindings or wired cards change – and it keeps its identity while the wiring is the same, so
+ * the many card views that derive from it do not re-render while anything else on the board
+ * moves. Treat the result as read-only.
+ */
+export function getEdges(editor: Editor): Edge[] {
+  let edges = edgeCache.get(editor)
+  if (!edges) {
+    const connections = editor.store.query.records('shape', () => ({ type: { eq: connectionType } }))
+    edges = computed('pipeline edges', () => computeEdges(editor, connections), { isEqual: sameEdges })
+    edgeCache.set(editor, edges)
+  }
+  return edges.get()
 }
 
 /** Incoming edges of a node, in connection order. */

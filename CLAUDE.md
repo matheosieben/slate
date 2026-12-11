@@ -2,7 +2,11 @@
 
 Slate is a local, agent-first design canvas (a personal alternative to Figma, Paper and the
 Higgsfield canvas), built on **tldraw 5.7** with Vite 8 + React 19 + TypeScript. Runs only locally:
-`npm run dev` → http://127.0.0.1:7400 (strictPort).
+`npm run dev` → http://127.0.0.1:7400 (strictPort). The launcher (`npm run open`, Slate.app, MCP
+autostart) runs `npm run app` instead: same dev server with production React (much faster canvas;
+code edits reload the page instead of hot-swapping); `SLATE_DEV=1` makes it use `npm run dev`. The launcher (`npm run open`, Slate.app, MCP
+autostart) runs `npm run app` instead: same dev server with production React (much faster canvas;
+code edits reload the page instead of hot-swapping); `SLATE_DEV=1` makes it use `npm run dev`.
 
 If `CLAUDE.local.md` exists (gitignored), read it too: it holds the user's private project context.
 
@@ -129,6 +133,26 @@ Taste extraction (brand DNA → fixed Brand-Guidelines card): `docs/taste-guidel
   `~/Applications/Slate.app` (local, not in the repo) calls `bin/slate-open.sh`. Log:
   `~/Library/Logs/slate-dev.log`. Check port 7400 before starting your own server; if the user's
   server is running, use it instead of starting a second one.
+
+## Performance rules
+- Canvas images resolve to downscaled copies (`resolveAssetSrc` in `src/assets.ts`, server
+  `server/thumbs.ts`); small `<img>` previews in cards/panels use `thumbSrc(src, px)`.
+- Reactive UI (`useValue`) must not return new objects/arrays per camera frame or per drag frame:
+  return primitives, use `useStableValue` (`src/ui/useStableValue.ts`), or cache shared derived
+  data as a `computed` per editor (e.g. `getEdges`). Follow the camera only in small leaf components.
+- Never set CSS custom properties on the editor container per frame (inherited by every shape).
+- External board changes are applied as a record diff (`applyDocument` in `src/sync.ts`), not by
+  reloading the whole snapshot.
+
+## Performance rules
+- Canvas images resolve to downscaled copies (`resolveAssetSrc` in `src/assets.ts`, server
+  `server/thumbs.ts`); small `<img>` previews in cards/panels use `thumbSrc(src, px)`.
+- Reactive UI (`useValue`) must not return new objects/arrays per camera frame or per drag frame:
+  return primitives, use `useStableValue` (`src/ui/useStableValue.ts`), or cache shared derived
+  data as a `computed` per editor (e.g. `getEdges`). Follow the camera only in small leaf components.
+- Never set CSS custom properties on the editor container per frame (inherited by every shape).
+- External board changes are applied as a record diff (`applyDocument` in `src/sync.ts`), not by
+  reloading the whole snapshot.
 
 ## Verification before reporting done
 `npm run typecheck`, `npm run build`, then a headless Playwright check with screenshots you

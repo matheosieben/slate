@@ -10,6 +10,7 @@ import { lightbox } from './lightboxState'
 import { usePipelineBoard } from './boardContext'
 import { isNode, shownRunIndex, type PipelineNode } from './model'
 import { pipelinePointer } from './PointingPort'
+import { thumbSrc } from '../assets'
 import { developResult, placeResults, rerunWithBrief, type ChainMode } from './results'
 
 const date = (at: number) => at ? new Date(at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'Früherer Lauf'
@@ -153,7 +154,7 @@ function LightboxDialog({ node, index: wanted }: { node: PipelineNode; index: nu
           <span>#{i + 1}{item.label ? ` · ${item.label}` : ''}</span>
           {i === index && <em>Ausgewählt</em>}
         </div>
-        <img src={item.src} alt={`Ergebnis ${i + 1}`} draggable={false} />
+        <img src={thumbSrc(item.src, 512)} alt={`Ergebnis ${i + 1}`} draggable={false} />
       </figure>)}
     </div> : <figure className="pipeline-lightbox-stage" onClick={(event) => { if (event.target === event.currentTarget) close() }}>
       <img src={image.src} alt={`Ergebnis ${index + 1}`} draggable={false} />

@@ -72,7 +72,7 @@ interface BoardCanvasProps {
 export function BoardCanvas({ board, onConnect }: BoardCanvasProps) {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const assets = useMemo(() => boardAssets(board), [board])
+  const assets = useMemo(() => boardAssets(board, isCapture), [board])
   useEffect(() => {
     if (!ready || bare || !window.slate) return
     const { editor } = window.slate

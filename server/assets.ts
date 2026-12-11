@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { constants } from 'node:fs'
-import { mkdir, open, writeFile } from 'node:fs/promises'
+import { constants, createReadStream } from 'node:fs'
+import { mkdir, open, stat, writeFile } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { isBoardName } from '../shared/slate.ts'
 import { assetDirectory, assetParts } from './assetPaths.ts'
+import { thumbnail } from './thumbs.ts'
 import { HttpError, isMissing, methodNotAllowed, readBytes, sendJson } from './http.ts'
 
 const assetBodyLimit = 32 * 1024 * 1024
@@ -82,17 +83,36 @@ export function createAssets(directory: string) {
       if (!info.isFile()) throw new HttpError(404, 'Asset does not exist')
 
       const isHtml = /\.html?$/i.test(file)
-      response.writeHead(200, {
-        'Content-Type': mimeTypes[extname(file).toLowerCase()] ?? fallbackMime,
-        'Content-Length': info.size,
+      // `?w=<px>`: the canvas asks for a downscaled copy when an image is shown smaller than its
+      // native size (see `boardAssets`). Falls back to the original when none is needed.
+      const width = Number(new URL(request.url ?? '/', 'http://slate').searchParams.get('w'))
+      const thumb = width && !isHtml ? await thumbnail(join(folder, file), width, info.size, info.mtimeMs) : null
+      const thumbInfo = thumb ? await stat(thumb).catch(() => null) : null
+      const served = thumb && thumbInfo ? { path: thumb, size: thumbInfo.size } : undefined
+      const etag = `W/"${info.size.toString(36)}-${Math.round(info.mtimeMs).toString(36)}${served ? `-w${width}` : ''}"`
+      const headers = {
+        'Content-Type': served
+          ? (thumb!.endsWith('.png') ? 'image/png' : 'image/jpeg')
+          : mimeTypes[extname(file).toLowerCase()] ?? fallbackMime,
         // HTML artefacts may run their own scripts, but always in an opaque origin.
         // Non-HTML media gets ACAO:* so sandboxed HTML canvas effects (origin: null) can read pixels safely.
         'Content-Security-Policy': isHtml ? 'sandbox allow-scripts' : 'sandbox',
         ...(isHtml ? {} : { 'Access-Control-Allow-Origin': '*' }),
+        // Revalidate every time (files can be rewritten in place), but answer unchanged ones with
+        // a bodiless 304 instead of streaming megabytes again.
         'Cache-Control': 'no-cache',
+        ETag: etag,
+        'Last-Modified': info.mtime.toUTCString(),
         'X-Content-Type-Options': 'nosniff',
-      })
+      }
+      if (request.headers['if-none-match'] === etag) {
+        response.writeHead(304, headers)
+        response.end()
+        return
+      }
+      response.writeHead(200, { ...headers, 'Content-Length': served ? served.size : info.size })
       if (request.method === 'HEAD') response.end()
+      else if (served) await pipeline(createReadStream(served.path), response)
       else await pipeline(handle.createReadStream({ autoClose: false }), response)
     } finally {
       await handle.close()

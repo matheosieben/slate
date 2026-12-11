@@ -1,5 +1,5 @@
-import { createSessionStateSnapshotSignal, getSnapshot, loadSnapshot, react } from 'tldraw'
-import type { Editor, TLSessionStateSnapshot } from 'tldraw'
+import { createSessionStateSnapshotSignal, getSnapshot, isEqual, loadSnapshot, react } from 'tldraw'
+import type { Editor, TLRecord, TLSessionStateSnapshot, TLStoreSnapshot } from 'tldraw'
 import { BOARD_CHANGED } from '../shared/slate'
 import { putBoard, readBoard } from './boardApi'
 import { colorNamesIn, ensureHexColors } from './colors'
@@ -9,6 +9,43 @@ import { colorNamesIn, ensureHexColors } from './colors'
  * only; `capture` (screenshots): read-only.
  */
 export type BoardMode = 'user' | 'agent' | 'capture'
+
+/**
+ * Brings the store to `document` by changing only what differs. `loadSnapshot` clears and
+ * re-adds every record, so each save of an agent (or another tab) re-rendered every shape and
+ * dropped every cached geometry; a diff touches just the records that actually changed.
+ * Returns false when the snapshot can't be migrated (the caller falls back to `loadSnapshot`).
+ */
+function applyDocument(editor: Editor, document: TLStoreSnapshot) {
+  const { store } = editor
+  const migrated = store.schema.migrateStoreSnapshot(document)
+  if (migrated.type !== 'success') return false
+  const scope = store.scopedTypes.document
+  const next = new Map<string, TLRecord>()
+  for (const record of Object.values(migrated.value) as TLRecord[]) {
+    if (scope.has(record.typeName)) next.set(record.id, record)
+  }
+  const removed = store.allRecords().filter((record) => scope.has(record.typeName) && !next.has(record.id)).map((record) => record.id)
+  const changed = [...next.values()].filter((record) => {
+    const current = store.get(record.id)
+    return !current || !isEqual(current, record)
+  })
+  if (!removed.length && !changed.length) return true
+  // Like loadStoreSnapshot: incoming records are a finished state, not edits to react to. The
+  // switch is internal in tldraw's types but public at runtime (pinned tldraw 5.7).
+  const effects = store.sideEffects as unknown as { isEnabled(): boolean; setIsEnabled(enabled: boolean): void }
+  const enabled = effects.isEnabled()
+  try {
+    effects.setIsEnabled(false)
+    // Runs inside mergeRemoteChanges, so this is one atomic remote change.
+    if (removed.length) store.remove(removed)
+    if (changed.length) store.put(changed)
+  } finally {
+    effects.setIsEnabled(enabled)
+  }
+  // A removed current page is repaired by mergeRemoteChanges (ensureStoreIsUsable).
+  return true
+}
 
 export function connectBoard(
   editor: Editor,
@@ -44,7 +81,8 @@ export function connectBoard(
       // Hex colours must be registered before shapes that use them pass validation.
       ensureHexColors(editor, colorNamesIn(result?.document))
       editor.store.mergeRemoteChanges(() => {
-        loadSnapshot(editor.store, { document: result?.document ?? emptyDocument })
+        const document = result?.document ?? emptyDocument
+        if (!ready || !applyDocument(editor, document)) loadSnapshot(editor.store, { document })
         if (!ready && interactive) {
           try {
             const saved = localStorage.getItem(viewKey)
@@ -64,15 +102,33 @@ export function connectBoard(
       editor.clearHistory()
       if (!ready) {
         ready = true
-        if (interactive) stopView = react('slate viewer state', () => {
-          const session = view.get()
-          if (!session) return
-          try {
-            localStorage.setItem(viewKey, JSON.stringify(session))
-          } catch {
-            // The canvas can still run when browser storage is unavailable.
+        if (interactive) {
+          // The session snapshot changes on every camera frame; serialising it into localStorage
+          // (synchronous) each time made panning and zooming stutter. Store it once things settle.
+          let viewTimer: ReturnType<typeof setTimeout> | undefined
+          const storeView = () => {
+            viewTimer = undefined
+            const session = view.get()
+            if (!session) return
+            try {
+              localStorage.setItem(viewKey, JSON.stringify(session))
+            } catch {
+              // The canvas can still run when browser storage is unavailable.
+            }
           }
-        })
+          const stopReact = react('slate viewer state', () => {
+            view.get()
+            clearTimeout(viewTimer)
+            viewTimer = setTimeout(storeView, 300)
+          })
+          const flushView = () => { if (viewTimer) { clearTimeout(viewTimer); storeView() } }
+          window.addEventListener('pagehide', flushView)
+          stopView = () => {
+            stopReact()
+            flushView()
+            window.removeEventListener('pagehide', flushView)
+          }
+        }
         onReady()
       }
       onError(null)

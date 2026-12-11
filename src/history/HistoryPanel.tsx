@@ -5,6 +5,7 @@ import { JOB_UPDATE, type JobUpdate } from '../../shared/pipeline'
 import { imageSize, placeImage } from '../images'
 import { useBoardUi } from '../ui/boardContext'
 import { Icon, type IconName } from '../ui/Icon'
+import { thumbSrc } from '../assets'
 import './history.css'
 
 type Filter = 'all' | HistoryKind
@@ -154,7 +155,7 @@ function HistoryItem({ entry, open, toggle, run, editor, board }: {
   return <li className="slate-history-item" data-open={open || undefined}>
     <button type="button" className="slate-history-row" aria-expanded={open} onClick={toggle}>
       <span className="slate-history-thumb" data-svg={thumb?.endsWith('.svg') || undefined}>
-        {thumb ? <img src={thumb} alt="" loading="lazy" draggable={false} /> : <Icon name={KIND_ICONS[entry.kind]} size={14} />}
+        {thumb ? <img src={thumbSrc(thumb, 48)} alt="" loading="lazy" draggable={false} /> : <Icon name={KIND_ICONS[entry.kind]} size={14} />}
         {entry.images.length > 1 && <span className="slate-history-more">{entry.images.length}</span>}
       </span>
       <span className="slate-history-text">
@@ -166,11 +167,11 @@ function HistoryItem({ entry, open, toggle, run, editor, board }: {
     {open && <div className="slate-history-details">
       {entry.images.length > 0 && <div className="slate-history-images">
         {entry.images.map((src) => <a key={src} href={src} target="_blank" rel="noreferrer" data-svg={src.endsWith('.svg') || undefined}
-          data-tooltip="In neuem Tab öffnen"><img src={src} alt="" loading="lazy" draggable={false} /></a>)}
+          data-tooltip="In neuem Tab öffnen"><img src={thumbSrc(src, 96)} alt="" loading="lazy" draggable={false} /></a>)}
       </div>}
       {!!entry.refs?.length && <div className="slate-history-refs">
         <span>Referenzen</span>
-        {entry.refs.map((src) => <a key={src} href={src} target="_blank" rel="noreferrer"><img src={src} alt="" loading="lazy" draggable={false} /></a>)}
+        {entry.refs.map((src) => <a key={src} href={src} target="_blank" rel="noreferrer"><img src={thumbSrc(src, 96)} alt="" loading="lazy" draggable={false} /></a>)}
       </div>}
       {entry.sections.map((section, i) => <details key={section.label} className="slate-history-section"
         open={i === 0 || section.label.startsWith('Briefing') || undefined}>

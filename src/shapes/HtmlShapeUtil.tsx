@@ -85,6 +85,8 @@ export class HtmlShapeUtil extends BaseBoxShapeUtil<HtmlShape> {
             src={src}
             title={title || 'html'}
             sandbox="allow-scripts"
+            // Culled (off-screen) drafts are display:none – lazy ones load once they come into view.
+            loading="lazy"
             draggable={false}
             tabIndex={isEditing ? 0 : -1}
             style={{
