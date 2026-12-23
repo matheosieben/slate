@@ -214,11 +214,34 @@ function parseFeed(xml: string): { title: string; pins: FeedPin[] } {
   return { title, pins }
 }
 
+/** Pinterest's CDN answers 403 (sometimes 404) for a rendition that does not exist. */
+class ImageMissing extends Error {}
+
 /** The feed's 236 px thumbnails exist in larger renditions on the same CDN path. */
 const largeImage = (src: string) => src.replace(/^https:\/\/i\.pinimg\.com\/\d+x\//, 'https://i.pinimg.com/736x/')
 
+/**
+ * The uploaded original of a pin, else the largest rendition available. Renditions are always
+ * .jpg and at most 736 px wide; the original keeps the format it was uploaded in, which the feed
+ * does not tell, so the formats are tried in order of frequency.
+ */
+async function downloadPin(pin: FeedPin, log: (message: string) => void) {
+  for (const extension of ['jpg', 'png', 'webp', 'gif']) {
+    try {
+      return await download(`https://i.pinimg.com/originals/${pin.fingerprint}.${extension}`)
+    } catch (error) {
+      if (error instanceof ImageMissing) continue
+      // Too large, unreadable or a network problem: another format will not help.
+      log(`Slate inspiration: pin ${pin.pinId} – Original nicht ladbar, nehme 736 px (${error instanceof Error ? error.message : String(error)})`)
+      break
+    }
+  }
+  return download(largeImage(pin.image)).catch(() => download(pin.image))
+}
+
 async function download(url: string) {
   const response = await fetchWithTimeout(url, IMAGE_TIMEOUT_MS)
+  if (response.status === 403 || response.status === 404) throw new ImageMissing(`Bild nicht ladbar (${response.status}).`)
   if (!response.ok) throw new Error(`Bild nicht ladbar (${response.status}).`)
   if (new URL(response.url).hostname !== 'i.pinimg.com') throw new Error('Unerwartete Weiterleitung.')
   const mimeType = (response.headers.get('content-type') ?? '').split(';')[0].trim()
@@ -405,7 +428,7 @@ export function createInspiration(directory: string, assetsDirectory: string, br
       for (const { pin, key, previous } of due.reverse()) {
         if (closed) break
         try {
-          const image = await download(largeImage(pin.image)).catch(() => download(pin.image))
+          const image = await downloadPin(pin, log)
           const name = `pinterest-${createHash('sha256').update(`${source.id}:${pin.fingerprint}`).digest('hex').slice(0, 16)}.${image.extension}`
           const target = join(assetsDirectory, source.board, name)
           await mkdir(join(assetsDirectory, source.board), { recursive: true })
